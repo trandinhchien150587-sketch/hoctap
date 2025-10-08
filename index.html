@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Trắc Nghiệm Bảng Nhân 3</title>
+    <style>
+        /* CSS cho giao diện */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e0f7fa; /* Xanh dương nhạt */
+            color: #01579b; /* Xanh dương đậm cho chữ */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #0288d1; /* Xanh dương sáng */
+            margin-bottom: 20px;
+        }
+        .start-screen, .quiz-screen, .result-screen {
+            text-align: center;
+        }
+        input[type="text"] {
+            padding: 10px;
+            margin: 10px 0 20px;
+            border: 2px solid #0288d1;
+            border-radius: 8px;
+            width: 80%;
+            font-size: 16px;
+        }
+        button {
+            background-color: #ffc107; /* Màu vàng */
+            color: #333;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #ffeb3b; /* Vàng nhạt hơn khi hover */
+            transform: translateY(-2px);
+        }
+        .question-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px dashed #4fc3f7;
+            border-radius: 10px;
+        }
+        .question-text {
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .options-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        .option-btn {
+            width: 30%;
+            padding: 15px 10px;
+            margin: 5px;
+            background-color: #03a9f4; /* Xanh dương */
+            color: white;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .option-btn:hover {
+            background-color: #039be5;
+        }
+        .feedback {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .score-info {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #0288d1;
+        }
+        .image-placeholder {
+            width: 150px;
+            height: 150px;
+            background-color: #b3e5fc; /* Xanh nhạt làm nền ảnh */
+            margin: 15px auto;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #01579b;
+            font-size: 14px;
+            font-style: italic;
+            border: 1px solid #0288d1;
+        }
+        .timer-bar {
+            height: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .timer-progress {
+            height: 100%;
+            width: 100%;
+            background-color: #ffc107; /* Màu vàng */
+            border-radius: 5px;
+            transition: width linear;
+        }
+
+        /* Phản hồi */
+        .correct {
+            color: green;
+        }
+        .incorrect {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Trò Chơi Trắc Nghiệm Bảng Nhân 3 ✖️3</h1>
+
+        <div id="startScreen" class="start-screen">
+            <label for="playerName">Vui lòng nhập tên của bạn:</label>
+            <input type="text" id="playerName" placeholder="Tên học sinh">
+            <button onclick="startGame()">Bắt Đầu Trò Chơi</button>
+        </div>
+
+        <div id="quizScreen" class="quiz-screen" style="display:none;">
+            <div class="score-info">
+                Xin chào: <span id="currentName"></span> |
+                Câu hỏi: <span id="currentQuestionNumber">0</span>/5 |
+                Điểm: <span id="currentScore">0</span>
+            </div>
+
+            <div class="timer-bar">
+                <div id="timerProgress" class="timer-progress"></div>
+            </div>
+
+            <div class="question-box">
+                <div id="questionImage" class="image-placeholder">
+                    Ảnh minh hoạ (Cần thay URL ảnh)
+                    <img src="" alt="Hình ảnh minh hoạ phép nhân" style="display:none;">
+                </div>
+                
+                <div id="questionText" class="question-text">Câu hỏi sẽ hiện ra ở đây.</div>
+                
+                <div id="optionsContainer" class="options-container">
+                    </div>
+            </div>
+            
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div id="resultScreen" class="result-screen" style="display:none;">
+            <h2>🎉 Kết Thúc Trò Chơi 🎉</h2>
+            <p>Xin chúc mừng, <span id="finalName"></span>!</p>
+            <p style="font-size: 28px; font-weight: bold;">Tổng điểm của bạn là: <span id="finalScore" style="color: #ffc107;"></span>/5</p>
+            <button onclick="resetGame()">Chơi Lại</button>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu câu hỏi
+        const allQuestions = [
+            { a: 3, b: 1, img: "url_hinh_anh_3x1", alt: "3 x 1" },
+            { a: 3, b: 2, img: "url_hinh_anh_3x2", alt: "3 x 2" },
+            { a: 3, b: 3, img: "url_hinh_anh_3x3", alt: "3 x 3" },
+            { a: 3, b: 4, img: "url_hinh_anh_3x4", alt: "3 x 4" },
+            { a: 3, b: 5, img: "url_hinh_anh_3x5", alt: "3 x 5" },
+            { a: 3, b: 6, img: "url_hinh_anh_3x6", alt: "3 x 6" },
+            { a: 3, b: 7, img: "url_hinh_anh_3x7", alt: "3 x 7" },
+            { a: 3, b: 8, img: "url_hinh_anh_3x8", alt: "3 x 8" },
+            { a: 3, b: 9, img: "url_hinh_anh_3x9", alt: "3 x 9" },
+            { a: 3, b: 10, img: "url_hinh_anh_3x10", alt: "3 x 10" }
+        ];
+
+        const NUM_QUESTIONS = 5;
+        const TIME_PER_QUESTION = 10; // Giây
+
+        let playerName = '';
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let quizQuestions = [];
+        let timer;
+
+        // --- Các phần tử DOM ---
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const playerNameInput = document.getElementById('playerName');
+        const currentNameDisplay = document.getElementById('currentName');
+        const currentQuestionNumberDisplay = document.getElementById('currentQuestionNumber');
+        const currentScoreDisplay = document.getElementById('currentScore');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedback = document.getElementById('feedback');
+        const finalNameDisplay = document.getElementById('finalName');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const timerProgress = document.getElementById('timerProgress');
+        const questionImagePlaceholder = document.getElementById('questionImage');
+
+        // Hàm tạo mảng câu hỏi ngẫu nhiên
+        function generateQuizQuestions() {
+            // Lấy 5 câu hỏi ngẫu nhiên không trùng lặp
+            const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+            quizQuestions = shuffled.slice(0, NUM_QUESTIONS);
+        }
+
+        // Hàm tạo các lựa chọn sai
+        function generateIncorrectOptions(correctAnswer) {
+            let incorrectOptions = new Set();
+            while (incorrectOptions.size < 2) {
+                let diff = Math.floor(Math.random() * 5) + 1; // Sai khác từ 1 đến 5
+                let sign = Math.random() < 0.5 ? 1 : -1;
+                let option = correctAnswer + sign * diff;
+                
+                // Đảm bảo đáp án không trùng với đáp án đúng và là số dương
+                if (option > 0 && option !== correctAnswer) {
+                    incorrectOptions.add(option);
+                }
+            }
+            return Array.from(incorrectOptions);
+        }
+
+        // Hàm hiển thị câu hỏi hiện tại
+        function displayQuestion() {
+            if (currentQuestionIndex >= NUM_QUESTIONS) {
+                endGame();
+                return;
+            }
+
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.a * currentQuestion.b;
+            const incorrectOptions = generateIncorrectOptions(correctAnswer);
+            const options = [...incorrectOptions, correctAnswer];
+
+            // Trộn các lựa chọn
+            options.sort(() => Math.random() - 0.5);
+
+            // Cập nhật giao diện
+            currentQuestionNumberDisplay.textContent = currentQuestionIndex + 1;
+            questionText.textContent = `${currentQuestion.a} x ${currentQuestion.b} = ?`;
+            feedback.textContent = '';
+            optionsContainer.innerHTML = '';
+
+            // Cập nhật hình ảnh (chỉ là placeholder)
+            questionImagePlaceholder.innerHTML = currentQuestion.alt + " (Placeholder)";
+            // Nếu bạn có URL ảnh thật, dùng:
+            // questionImagePlaceholder.innerHTML = `<img src="${currentQuestion.img}" alt="${currentQuestion.alt}" style="width:100%; height:100%; object-fit: cover;">`;
+
+
+            // Tạo các nút lựa chọn
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, correctAnswer);
+                optionsContainer.appendChild(button);
+            });
+
+            // Bắt đầu đếm ngược thời gian
+            startTimer();
+        }
+
+        // Hàm kiểm tra đáp án
+        function checkAnswer(selectedOption, correctAnswer) {
+            clearTimeout(timer); // Dừng đồng hồ
+
+            // Vô hiệu hóa tất cả các nút để ngăn chặn chọn thêm
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (selectedOption === correctAnswer) {
+                score++;
+                currentScoreDisplay.textContent = score;
+                feedback.textContent = 'Chính xác! 🎉';
+                feedback.classList.remove('incorrect');
+                feedback.classList.add('correct');
+            } else {
+                feedback.textContent = `Sai rồi! 😢 Đáp án đúng là ${correctAnswer}.`;
+                feedback.classList.remove('correct');
+                feedback.classList.add('incorrect');
+            }
+
+            // Chuyển sang câu hỏi tiếp theo sau 2 giây
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 2000);
+        }
+
+        // Hàm xử lý hết giờ
+        function handleTimeout() {
+            // Vô hiệu hóa nút và đưa ra phản hồi
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+            });
+            const correctAnswer = quizQuestions[currentQuestionIndex].a * quizQuestions[currentQuestionIndex].b;
+            feedback.textContent = `Hết giờ! ⏰ Đáp án đúng là ${correctAnswer}.`;
+            feedback.classList.remove('correct');
+            feedback.classList.add('incorrect');
+
+            // Chuyển sang câu hỏi tiếp theo sau 2 giây
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 2000);
+        }
+
+        // Hàm bắt đầu đếm ngược thời gian
+        function startTimer() {
+            let timeLeft = TIME_PER_QUESTION;
+            const totalTime = TIME_PER_QUESTION;
+            
+            // Đặt lại thanh tiến trình
+            timerProgress.style.width = '100%';
+            timerProgress.style.transitionDuration = `${totalTime}s`;
+
+            // Kích hoạt animation
+            setTimeout(() => {
+                timerProgress.style.width = '0%';
+            }, 50);
+
+            // Thiết lập timeout cho hết giờ
+            timer = setTimeout(() => {
+                handleTimeout();
+            }, totalTime * 1000);
+        }
+
+        // Hàm bắt đầu trò chơi
+        function startGame() {
+            playerName = playerNameInput.value.trim();
+            if (playerName === '') {
+                alert('Vui lòng nhập tên của bạn để bắt đầu trò chơi!');
+                return;
+            }
+
+            // Thiết lập trạng thái ban đầu
+            score = 0;
+            currentQuestionIndex = 0;
+            currentScoreDisplay.textContent = score;
+            currentNameDisplay.textContent = playerName;
+            
+            generateQuizQuestions();
+
+            // Chuyển màn hình
+            startScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+
+            // Hiển thị câu hỏi đầu tiên
+            displayQuestion();
+        }
+
+        // Hàm kết thúc trò chơi
+        function endGame() {
+            clearTimeout(timer); // Dừng đồng hồ cuối cùng
+
+            // Chuyển màn hình
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            // Hiển thị kết quả
+            finalNameDisplay.textContent = playerName;
+            finalScoreDisplay.textContent = score;
+        }
+
+        // Hàm chơi lại
+        function resetGame() {
+            // Xóa tên người chơi để yêu cầu nhập lại
+            playerNameInput.value = ''; 
+            
+            // Reset các giá trị khác
+            score = 0;
+            currentQuestionIndex = 0;
+            quizQuestions = [];
+
+            // Chuyển về màn hình bắt đầu
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
